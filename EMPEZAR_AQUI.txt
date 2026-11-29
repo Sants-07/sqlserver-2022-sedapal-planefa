@@ -1,0 +1,60 @@
+EC3 · SQL SERVER 2022 · ORDEN EN SSMS
+===================================
+El motor debe ser SQL Server 2022 (versión 16.x). SSMS es el cliente.
+Recomendado: Developer para laboratorio, con autenticación Windows y una
+cuenta sysadmin de la instancia de pruebas. Express no trae SQL Server Agent.
+
+RUTA PRINCIPAL SEDAPAL (ODS 6)
+1. Descomprime todo. Abre Continuidad/01_Instancia.sql con Archivo > Abrir >
+   Archivo. Conecta a Motor de base de datos y ejecuta F5. Revisa edición,
+   versión, ruta predeterminada y estado del Agent.
+2. Abre SEDAPAL/01_Instalar_SEDAPAL.sql. En Query > SQLCMD Mode (Consulta >
+   Modo SQLCMD), activa el modo y ejecuta F5. Crea SEDAPAL_EC3; si ya existe,
+   detiene la instalación. En una instalación nueva se esperan 115 200 filas
+   en cada modelo. No ejecutes los scripts originales encima de esta base.
+3. Abre SEDAPAL/02_Validar_Semanas_01_a_12.sql y activa SQLCMD Mode en esa
+   ventana. Activa Ctrl+M para los planes o ejecuta solamente el bloque 9-10
+   con Ctrl+M para capturar la comparación. Revisa tanto Mensajes como Resultados.
+4. Abre Continuidad/02_Concurrencia.sql, activa SQLCMD Mode y ejecuta el archivo.
+   Para A y B abre dos consultas nuevas, escoge SEDAPAL_EC3 en ambas y copia
+   los bloques de los comentarios. Después ejecuta solo el SELECT de eventos.
+5. Ejecuta Continuidad/03_Programar_Log_Agent.sql en una ventana normal.
+   Si Agent está detenido, abre SQL Server Configuration Manager > SQL Server
+   Services > SQL Server Agent de la misma instancia > Start, o clic derecho
+   en SQL Server Agent > Start en SSMS. Actualiza Object Explorer.
+6. Espera dos o tres minutos SIN iniciar manualmente el job. Ejecuta
+   Continuidad/04_Evidencia_Agent.sql. Guarda agenda, origen 1, dos ejecuciones
+   con run_status=1 y dos archivos .trn de distinto nombre. El job continúa
+   aunque cierres SSMS. Limita el ensayo y al acabar deshabilítalo en el
+   explorador de objetos; guarda los archivos para evidencia.
+7. En otra ventana ejecuta Continuidad/05_Demo_PITR.sql con SQLCMD Mode.
+   Crea dos bases de laboratorio. Guarda Mensajes, corte, archivos, LSN,
+   tres filas en origen, cuatro en destino, duración y base ONLINE/MULTI_USER.
+   Para repetir, usa una instancia limpia o retira exclusivamente ambas
+   bases del laboratorio tras conservar su evidencia y comprobar su identidad.
+8. Ejecuta 06_SQL_Server_Audit.sql en SQLCMD Mode para el informe. 07 es
+   diagnóstico de alta disponibilidad, 08 es TDE optativo con secretos
+   propios y 09 programa el refresco nocturno.
+9. Abre Informe_EC3_SQL_Server_2022.docx y Guion_EC3_SQL_Server_2022.docx.
+   Añade las métricas y capturas que salgan de tu instancia al informe.
+
+RUTA ALTERNATIVA PLANEFA
+Ejecuta PLANEFA/01_Instalar_PLANEFA.sql y luego 02_Programacion_y_Seguridad.sql,
+ambos en SQLCMD Mode. Abre PLANEFA/03_Consultas_09_a_12.sql y ejecuta los
+bloques según el objetivo. Para validar Extended Events, cambia el USE del
+script 02 de Continuidad a PLANEFA_SJM_EC3 y ejecútalo antes de 03 de PLANEFA.
+Para backups automáticos y refresco de PLANEFA cambia @Base en los scripts
+03, 04 y 09 de Continuidad. El laboratorio PITR es compartido. Auditoría
+de servidor, TDE, Python e informe principal están orientados al caso SEDAPAL.
+Los 100 000 registros de PLANEFA son una carga de estrés sintética.
+
+SI ALGO FALLA
+• Error 3201/5: la ruta es del servidor, no de la PC cliente. Verifica que exista
+  y que la cuenta del Motor tenga permisos de lectura/escritura.
+• Error 4214: verifica recuperación FULL y un full normal exitoso en esa base.
+• Agent ausente: instala el Motor SQL Server 2022 Developer para demostrar el
+  job del curso. Un backup manual no acredita automatización.
+• Cadenas LSN: conserva todos los logs intermedios. No cambies a SIMPLE durante
+  la prueba ni intercales backups de log manuales en el laboratorio PITR.
+• SQLCMD Mode explica la línea :ON ERROR EXIT, que corta la ejecución al fallar.
+  Se activa por ventana. Scripts sin esa directiva pueden abrirse en modo normal.

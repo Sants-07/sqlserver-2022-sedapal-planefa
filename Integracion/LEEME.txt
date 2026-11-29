@@ -1,0 +1,23 @@
+Integración SEDAPAL mediante ODBC 18 y autenticación Windows
+
+1. Instala Microsoft ODBC Driver 18 for SQL Server y ejecuta py -m pip install pyodbc.
+2. Para una demo local puedes usar una cuenta Windows administradora de la instancia
+   (en la base esta conexión entra como dbo). En un entorno con permisos limitados,
+   un administrador puede crear un usuario de base y asignar su planta en la política RLS:
+      USE master;
+      CREATE LOGIN [DOMINIO\operador_ec3] FROM WINDOWS;
+      USE SEDAPAL_EC3;
+      CREATE USER operador_python FOR LOGIN [DOMINIO\operador_ec3];
+      ALTER ROLE rol_operador ADD MEMBER operador_python;
+      INSERT seguridad.AccesoPlanta (Usuario,PlantaID) VALUES(N'operador_python',1);
+   Sustituye el nombre del ejemplo por una cuenta real. Ejecuta Python con esa identidad.
+3. PowerShell, configuración local con certificado de laboratorio:
+   $env:EC3_SQL_ODBC = 'Driver={ODBC Driver 18 for SQL Server};Server=localhost;Database=SEDAPAL_EC3;Trusted_Connection=yes;Encrypt=yes;TrustServerCertificate=yes;'
+   Cambia localhost por el nombre de tu instancia. En producción usa un certificado de
+   confianza, su nombre de servidor y TrustServerCertificate=no. La opción yes omite
+   la validación de identidad del certificado, aunque la sesión viaje cifrada.
+4. En esta carpeta, ejecutar con una combinación fecha/turno todavía libre:
+   py registrar_produccion.py 2030-12-30 1 99.25
+5. En SSMS usa dbo.Produccion y dbo.AuditoriaProduccion para revisar la fila y su bitácora.
+   La llamada se confirma de forma permanente. Ejecuta el refresco analítico si quieres
+   que la fila aparezca en reportes y repite con otro turno si ensayas de nuevo.
