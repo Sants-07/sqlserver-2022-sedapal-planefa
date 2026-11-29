@@ -55,7 +55,6 @@ JOIN dbo.Planta p ON p.PlantaID = t.PlantaID;
 ## Autores
 
 - Santiago Caycho ([@Sants-07](https://github.com/Sants-07))
-- [Nombre de tu compañero/a]
 
 ## Nota
 
